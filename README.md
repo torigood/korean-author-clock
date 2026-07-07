@@ -1,83 +1,128 @@
-# Open Author Clock ⏰
+# Korean Author Clock
 
-An open-source, web-based implementation of the Author Clock Kickstarter project intended to run in an web browser.
+문학 속 시간 표현으로 현재 시간을 보여주는 웹 시계입니다.  
+영어 원문과 한국어 번역문을 함께 담고 있으며, 화면 왼쪽 위의 `한국어 / English` 토글로 표시 언어를 바꿀 수 있습니다.
 
-## ✨ See It in Action ✨
+## Live Site
 
-Why confine the words of literature to pages of a book? This project brings literary quotes to every minute of your day, telling time through the words of authors from times gone by.
+GitHub Pages 배포 후 아래 주소에서 사용할 수 있습니다.
 
-<p align="center">
-<img src="example-photo.jpg" height="400">
+```text
+https://torigood.github.io/korean-author-clock/
+```
 
-Try it out for yourself: [__Live Demo Site 🖥️__](https://clock.ambercaravalho.com)
+## Features
 
-### Inspiration
+- 00:00부터 23:59까지 1440분 단위 quote 데이터
+- 한국어 / English 언어 전환
+- 현재 시간에 맞는 문장 자동 표시
+- 문장 안의 시간 표현 볼드 처리
+- 일부 누락 시간은 가장 가까운 사용 가능한 quote로 fallback
+- GitHub Pages 정적 배포
 
-This project was sparked by two main projects:
+## Data Format
 
-- [The Author Clock](https://www.authorclock.com): A dedicated gadget that tells time through literary quotes, offering a new hand-picked passage every minute.
-
-- The [literaryclock repo](https://github.com/elegantalchemist/literaryclock) by [elegantalchemist](https://github.com/elegantalchemist): The idea of a literary clock already executed on the Kindle Keyboard using Python.
-
-## Configuration
-
-You can customize the clock's behavior by editing `config.js`:
-
-- **Update interval**: How often the quote updates
-- **Fade durations**: Transition speed for quote changes
-- **Font sizes**: Adjust text sizing for different quote lengths
-- **Wake lock**: Keep screen awake while viewing
-- **UTC timezone**: Automatic adjustment for UTC devices
-
-## Contributing to the Quote List
-
-If you've stumbled upon a quote that perfectly captures a minute, feel free to contribute!
-
-### Quote Formatting
-
-Each quote should be formatted as a JSON object in the `data.json` file:
+quote 데이터는 `data.json`에 있습니다. 현재 포맷은 아래처럼 단순화되어 있습니다.
 
 ```json
 {
-  "time": "14:45",
-  "timeString": "quarter to three",
-  "quote": "The full sentence from the book where the time is mentioned.",
-  "title": "Book Title",
-  "author": "Author Name"
+  "time": "13:51",
+  "timeString": "1:51 p.m.",
+  "timeString_ko": "오후 1시 51분",
+  "quote": "Which meant that now, at 1:51 p.m., lower Manhattan was a nightmare.",
+  "quote_ko": "그 말은 지금, 오후 1시 51분의 로어 맨해튼이 악몽 같다는 뜻이었다.",
+  "title": "Brilliance",
+  "author": "Marcus Sakey",
+  "status": "ready"
 }
 ```
 
-- **time**: The specific time the quote represents, in 24-hour format (e.g., `14:45`).
-- **timeString**: The way the time is mentioned within the quote, to be highlighted (e.g., `quarter to three`).
-- **quote**: The full sentence from the book where the time is mentioned.
-- **title**: The title of the book the quote is from.
-- **author**: The author of the book.
+필드 의미:
 
-For example:
+- `time`: 24시간 형식의 기준 시간
+- `timeString`: 영어 원문 안에서 볼드 처리할 시간 표현
+- `timeString_ko`: 한국어 번역문 안에서 볼드 처리할 시간 표현
+- `quote`: 영어 원문
+- `quote_ko`: 한국어 번역문
+- `title`: 작품명
+- `author`: 저자
+- `status`: `ready` 또는 `missing`
 
-```json
-{
-  "time": "00:00",
-  "timeString": "midnight",
-  "quote": "It starts at midnight.",
-  "title": "Catching Fire",
-  "author": "Suzanne Collins"
-}
+`timeString_ko`는 반드시 `quote_ko` 안에 실제로 들어 있는 문자열이어야 한국어 모드에서 볼드 처리가 됩니다.
+
+## Missing Times
+
+현재 실제 quote를 찾지 못한 시간은 8개이며, `status: "missing"`으로 남겨두었습니다.
+
+```text
+06:07
+06:18
+08:21
+10:28
+11:46
+12:31
+13:36
+18:44
 ```
 
-### Where to Add Your Quote
+이 시간대에는 앱이 가장 가까운 사용 가능한 quote를 표시합니다.
 
-1. Open the `data.json` file
-2. Find the appropriate time slot (quotes are ordered by time)
-3. Add your new quote object to the array
-4. Ensure proper JSON formatting (don't forget commas between objects!)
+## Local Preview
 
-## More Info
+브라우저에서 바로 확인하려면 로컬 정적 서버를 띄웁니다.
 
-### Known Issues
+```bash
+python3 -m http.server 8010
+```
 
-Visit this repo's [Issues](https://github.com/ambercaravalho/open-author-clock/issues) page to see known issues and contribute to make this project even better!
+그 다음 아래 주소로 접속합니다.
 
-### License Disclaimer
+```text
+http://localhost:8010/
+```
 
-This project uses quotes sourced from the [literaryclock](https://github.com/elegantalchemist/literaryclock) repo under the GNU General Public License v3.0.
+## Deploy
+
+이 repo는 GitHub Pages용 workflow를 포함합니다.
+
+1. 변경사항을 커밋합니다.
+
+```bash
+git add README.md data.json script.js index.html styles.css .gitignore
+git commit -m "Update Korean author clock"
+```
+
+2. `main` 브랜치로 push합니다.
+
+```bash
+git push -u origin main
+```
+
+3. GitHub repo에서 Pages 설정을 확인합니다.
+
+```text
+Settings -> Pages -> Source: GitHub Actions
+```
+
+push 후 `Actions` 탭에서 Pages workflow가 성공하면 live site에 반영됩니다.
+
+## Notes
+
+- `.DS_Store`는 macOS가 자동으로 만드는 파일입니다.
+- `.gitignore`에 있어도 이미 git이 추적 중이면 수정 파일로 계속 뜹니다.
+- repo에서 추적을 끊으려면 아래 명령을 한 번 실행한 뒤 커밋하면 됩니다.
+
+```bash
+git rm --cached .DS_Store
+```
+
+이 명령은 로컬 파일을 지우지 않고 git 추적만 해제합니다.
+
+## Credits
+
+This project is based on the open-source Author Clock idea and quote datasets from:
+
+- https://github.com/ambercaravalho/open-author-clock
+- https://github.com/JohsEnevoldsen/literature-clock
+- https://github.com/elegantalchemist/literaryclock
+

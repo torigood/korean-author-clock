@@ -109,25 +109,21 @@ function updateLanguageToggle() {
 
 function getQuoteText(quote) {
   if (languageMode === 'ko') {
-    return quote.quote_ko || quote.quote || quote.quote_original || null;
+    return quote.quote_ko || quote.quote || null;
   }
-  return quote.quote_original || quote.quote || quote.quote_ko || null;
+  return quote.quote || quote.quote_ko || null;
 }
 
 function getTimeString(quote) {
   if (languageMode === 'ko') {
     return quote.timeString_ko || quote.timeString || '';
   }
-  return quote.timeString_original || quote.timeString || quote.timeString_ko || '';
+  return quote.timeString || quote.timeString_ko || '';
 }
 
 function getAttribution(quote) {
-  const title = languageMode === 'ko'
-    ? quote.title_ko || quote.title || ''
-    : quote.title_original || quote.title || quote.title_ko || '';
-  const author = languageMode === 'ko'
-    ? quote.author_ko || quote.author || ''
-    : quote.author_original || quote.author || quote.author_ko || '';
+  const title = quote.title || '';
+  const author = quote.author || '';
   return [title, author].filter(Boolean).join(' – ');
 }
 
