@@ -83,15 +83,17 @@ function findQuoteForCurrentTime() {
   const currentMinutes = hours * 60 + minutes;
   const currentTimeString = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
   
+  const usableQuotes = quotes.filter(q => q.quote && q.time);
+
   // Try to find exact match
-  let matchedQuote = quotes.find(q => q.time === currentTimeString);
+  let matchedQuote = usableQuotes.find(q => q.time === currentTimeString);
   
-  // If no exact match, find closest time
-  if (!matchedQuote && quotes.length > 0) {
-    let closestQuote = quotes[0];
-    let smallestDifference = Math.abs(convertTimeToMinutes(quotes[0].time) - currentMinutes);
+  // If no exact usable match, find closest usable time
+  if (!matchedQuote && usableQuotes.length > 0) {
+    let closestQuote = usableQuotes[0];
+    let smallestDifference = Math.abs(convertTimeToMinutes(usableQuotes[0].time) - currentMinutes);
     
-    for (const quote of quotes) {
+    for (const quote of usableQuotes) {
       const quoteMinutes = convertTimeToMinutes(quote.time);
       const difference = Math.abs(quoteMinutes - currentMinutes);
       
