@@ -3,6 +3,7 @@ import { config } from './config.js';
 // State management
 let quotes = [];
 let wakeLock = null;
+let languageMode = getInitialLanguageMode();
 
 /**
  * Initialize the application
@@ -10,6 +11,7 @@ let wakeLock = null;
 async function init() {
   try {
     await loadQuotes();
+    setupLanguageToggle();
     setupWakeLock();
     setupFallbackKeepAwake();
     applyEReaderStyles();
@@ -75,6 +77,64 @@ function isDeviceTimeUTC() {
   return offset === 0;
 }
 
+function getInitialLanguageMode() {
+  const savedLanguage = localStorage.getItem('authorClockLanguage');
+  if (savedLanguage === 'ko' || savedLanguage === 'en') {
+    return savedLanguage;
+  }
+  return navigator.language.toLowerCase().startsWith('ko') ? 'ko' : 'en';
+}
+
+function setupLanguageToggle() {
+  const buttons = document.querySelectorAll('[data-language]');
+  buttons.forEach((button) => {
+    const isActive = button.dataset.language === languageMode;
+    button.setAttribute('aria-pressed', String(isActive));
+    button.addEventListener('click', () => {
+      languageMode = button.dataset.language;
+      localStorage.setItem('authorClockLanguage', languageMode);
+      document.documentElement.lang = languageMode;
+      updateLanguageToggle();
+      updateQuote();
+    });
+  });
+  document.documentElement.lang = languageMode;
+}
+
+function updateLanguageToggle() {
+  document.querySelectorAll('[data-language]').forEach((button) => {
+    button.setAttribute('aria-pressed', String(button.dataset.language === languageMode));
+  });
+}
+
+function getQuoteText(quote) {
+  if (languageMode === 'ko') {
+    return quote.quote_ko || quote.quote || quote.quote_original || null;
+  }
+  return quote.quote_original || quote.quote || quote.quote_ko || null;
+}
+
+function getTimeString(quote) {
+  if (languageMode === 'ko') {
+    return quote.timeString_ko || quote.timeString || '';
+  }
+  return quote.timeString_original || quote.timeString || quote.timeString_ko || '';
+}
+
+function getAttribution(quote) {
+  const title = languageMode === 'ko'
+    ? quote.title_ko || quote.title || ''
+    : quote.title_original || quote.title || quote.title_ko || '';
+  const author = languageMode === 'ko'
+    ? quote.author_ko || quote.author || ''
+    : quote.author_original || quote.author || quote.author_ko || '';
+  return [title, author].filter(Boolean).join(' – ');
+}
+
+function hasDisplayQuote(quote) {
+  return Boolean(quote.time && getQuoteText(quote));
+}
+
 /**
  * Find quote for current time
  */
@@ -83,7 +143,7 @@ function findQuoteForCurrentTime() {
   const currentMinutes = hours * 60 + minutes;
   const currentTimeString = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
   
-  const usableQuotes = quotes.filter(q => q.quote && q.time);
+  const usableQuotes = quotes.filter(hasDisplayQuote);
 
   // Try to find exact match
   let matchedQuote = usableQuotes.find(q => q.time === currentTimeString);
@@ -137,6 +197,10 @@ function adjustFontSizeForQuote(quoteLength) {
  * Highlight time string within quote text
  */
 function highlightTimeString(quoteText, timeString) {
+  if (!timeString) {
+    return quoteText;
+  }
+
   // Escape special regex characters
   const escapedTimeString = timeString.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const regex = new RegExp(`(${escapedTimeString})`, 'gi');
@@ -167,13 +231,17 @@ function updateQuote() {
   authorElement.style.opacity = '0';
   
   setTimeout(() => {
+    const quoteText = getQuoteText(matchedQuote);
+    const timeString = getTimeString(matchedQuote);
+    const attribution = getAttribution(matchedQuote);
+
     // Update content
-    const highlightedQuote = highlightTimeString(matchedQuote.quote, matchedQuote.timeString);
+    const highlightedQuote = highlightTimeString(quoteText, timeString);
     quoteElement.innerHTML = `"${highlightedQuote}"`;
-    authorElement.textContent = `${matchedQuote.title} – ${matchedQuote.author}`;
+    authorElement.textContent = attribution;
     
     // Adjust font size
-    adjustFontSizeForQuote(matchedQuote.quote.length);
+    adjustFontSizeForQuote(quoteText.length);
     
     // Fade in
     quoteElement.style.opacity = '1';

@@ -5,6 +5,9 @@
   --color-text: #000;
   --color-link: #000;
   --color-link-hover: rgba(0, 0, 0, 0.5);
+  --color-control-border: rgba(0, 0, 0, 0.35);
+  --color-control-active: #000;
+  --color-control-active-text: #fff;
   
   /* Typography */
   --font-family-serif: 'Tinos', Georgia, serif;
@@ -72,6 +75,42 @@ body {
   font-weight: var(--font-weight-bold);
 }
 
+/* Language toggle */
+.language-toggle {
+  position: fixed;
+  top: var(--spacing-small);
+  left: var(--spacing-small);
+  display: inline-flex;
+  gap: 0;
+  border: 1px solid var(--color-control-border);
+  background: var(--color-background);
+  z-index: 100;
+}
+
+.language-toggle__button {
+  min-width: 4.75rem;
+  min-height: 2.25rem;
+  padding: 0.35rem 0.7rem;
+  border: 0;
+  border-right: 1px solid var(--color-control-border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.language-toggle__button:last-child {
+  border-right: 0;
+}
+
+.language-toggle__button[aria-pressed="true"] {
+  background: var(--color-control-active);
+  color: var(--color-control-active-text);
+}
+
 /* Author attribution */
 #author {
   position: absolute;
@@ -128,6 +167,17 @@ body {
   .github-link {
     font-size: 1.2rem;
   }
+
+  .language-toggle {
+    top: 1rem;
+    left: 1rem;
+  }
+
+  .language-toggle__button {
+    min-width: 4.1rem;
+    min-height: 2rem;
+    font-size: 0.85rem;
+  }
 }
 
 @media (orientation: portrait) {
@@ -144,6 +194,10 @@ body {
   }
   
   .github-link {
+    display: none;
+  }
+
+  .language-toggle {
     display: none;
   }
   
@@ -171,6 +225,9 @@ body {
     --color-text: #e0e0e0;
     --color-link: #e0e0e0;
     --color-link-hover: rgba(224, 224, 224, 0.5);
+    --color-control-border: rgba(224, 224, 224, 0.45);
+    --color-control-active: #e0e0e0;
+    --color-control-active-text: #1a1a1a;
   }
 }
 
